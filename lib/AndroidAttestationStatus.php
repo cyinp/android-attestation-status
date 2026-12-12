@@ -15,6 +15,22 @@ final class AndroidAttestationStatus
             '~^https://api\.github\.com/repos/[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}/contents/status\.json\?ref=main$~D', $url)) {
             throw new \DomainException('source_url_rejected');
         }
+        if ($url === self::OFFICIAL_URL) {
+            // Some shared caches serve an old response even with no-cache. Ask
+            // Google for a fresh response. Its own Date, Age and max-age still
+            // determine expiry; the query value is never used as a trust clock.
+            try {
+                return self::fetch($url . '?refresh=' . time());
+            } catch (\DomainException $e) {
+                if ($e->getMessage() !== 'source_unreachable') throw $e;
+                // Keep the canonical request usable if the query is unsupported.
+            }
+        }
+        return self::fetch($url);
+    }
+
+    private static function fetch(string $url): array
+    {
         $body = ''; $headers = [];
         $curl = curl_init($url);
         curl_setopt_array($curl, [
