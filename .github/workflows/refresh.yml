@@ -8,7 +8,7 @@ on:
       - 'publish.php'
       - 'lib/**'
   schedule:
-    - cron: '13 * * * *'
+    - cron: '13,33,53 * * * *'
 permissions:
   contents: read
 concurrency:
